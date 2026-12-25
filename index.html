@@ -1460,7 +1460,7 @@ Szenen.wahl = {
     rect(0, 142, IW, 3, ORANGE); rect(0, 145, IW, 55, BRAUN);
     // Fernseher: flimmert als einziges Licht
     rect(192, 60, 100, 76, DUNKELGRAU); rect(198, 66, 88, 60, SCHWARZ); verlauf(200, 68, 84, 56, [BLAU, blink(2) && !RUHIG ? HELLBLAU : BLAU]); rect(216, 136, 52, 6, DUNKELGRAU);
-    text(T < 590 ? 'KEIN' : T < 710 ? 'TRÄGER' : 'CONNECT', 206, 78, WEISS); text(T < 590 ? 'TRÄGER' : T < 710 ? '?' : '300', 206, 90, T < 710 ? HELLBLAU : HELLGRUEN); if (blink(4)) rect(206, 104, 8, 8, WEISS);
+    text(T < 590 ? 'KEIN' : T < 710 ? 'TRÄGER' : 'CONNECT', 206, 78, WEISS); text(T < 590 ? 'TRÄGER' : T < 710 ? '?' : '300', 206, 90, T < 710 ? WEISS : HELLGRUEN); if (blink(4)) rect(206, 104, 8, 8, WEISS);
     const drin = T > 700, y = drin ? 128 : 96 + Math.sin(T * 0.06) * 2; koppler(28, 122, T > 710 ? 3 : 1); hoerer(50, y);
     for (let i = 0; i < 40; i++) px(134 + i, y + 6 + Math.sin(i * 0.9) * 3 + i * (128 - y) * 0.02, ROT);
     const n = T < 230 ? 1 : T < 445 ? 2 : 3, spricht = (T > 160 && T < 200) || (T > 370 && T < 420), pfiff = T > 590 && T < 700;
