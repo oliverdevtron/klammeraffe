@@ -19,6 +19,7 @@ if (process.argv[2] === 'bogen') {
   const dir = process.argv[3]; mkdirSync(dir, { recursive: true });
   const ab = (n, b, sp = 2) => { const [o, w, h] = bogen(b, sp); writeFileSync(join(dir, n + '.png'), png(w * 2, h * 2, gross(o, w, h, 2), g.PAL)); };
   ab('s1', [knips('auf', 0, 40), knips('wahl', 0, 180), knips('wahl', 0, 740), knips('mailbox', 0, 700)]);
+  ab('logo', [60, 130, 230, 340].map((n) => knips('logo', 0, n)));
   ab('s2', [knips('crack', 0, 120), knips('titel', 0, 60), knips('hilfe', 0, 20), knips('hilfe', 0, 20, (s) => { s.s = 1; })]);
   ab('s3', [knips('hilfe', 0, 20, (s) => { s.s = 2; }), knips('hilfe', 0, 20, (s) => { s.s = 3; }), knips('best', 2, 30), knips('chef', 'titel', 30)]);
   ab('s4', [knips('ende', 0, 440), knips('ende', 1, 520), knips('ende', 1, 940), knips('ende', 2, 300)]);

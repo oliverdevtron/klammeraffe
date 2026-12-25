@@ -21,6 +21,7 @@
 | `SUDO` | Der Vorfall wird gemeldet. |
 | `XYZZY` | Eine hohle Stimme |
 | `42` | Die Antwort. Die Frage fehlt weiterhin. |
+| `WS` | Zeigt noch einmal das Zeichen von Wissmann Soft |
 | `XMAS` | Weihnachten ein- und ausschalten |
 | `CHEF` | Tabellenkalkulation. Der Kaffeeposten im vierten Quartal ist ein Fehler. |
 | `SYS64738` | Kaltstart |

@@ -44,5 +44,5 @@ function start() {
   requestAnimationFrame(bild1);
 }
 // Für die Tests in Node: alles herausreichen statt starten
-if (globalThis.__KLAMMER_TEST) Object.assign(globalThis.__KLAMMER_TEST, { S, E, T: () => T, BILDER, GEGNER, DEMO, MUSIK, FX, FONT, PAL, TAG, Szenen, GEHEIM, TODESMELDUNG, NEU_AB, LAUFTEXT, DRUCK, PHYS, HETZE_NACH, STAPEL_MAX, schritt, kopie, neueWelt, klZustand, packen, auspacken, los, tick, neuesSpiel, gross, hz, fb, affe, bildInnen, szene: () => szene, bestenliste: () => bestenliste, geschafft: () => geschafft, geschafftSetzen: (v) => { geschafft = v; } });
+if (globalThis.__KLAMMER_TEST) Object.assign(globalThis.__KLAMMER_TEST, { S, E, T: () => T, BILDER, GEGNER, DEMO, MUSIK, FX, FONT, PAL, TAG, Szenen, GEHEIM, TODESMELDUNG, NEU_AB, LAUFTEXT, wsLogo, DRUCK, PHYS, HETZE_NACH, STAPEL_MAX, schritt, kopie, neueWelt, klZustand, packen, auspacken, los, tick, neuesSpiel, gross, hz, fb, affe, bildInnen, szene: () => szene, bestenliste: () => bestenliste, geschafft: () => geschafft, geschafftSetzen: (v) => { geschafft = v; } });
 else start();

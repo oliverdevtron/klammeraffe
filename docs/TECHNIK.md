@@ -16,7 +16,7 @@ Reines JavaScript, Canvas, Web Audio. Keine Bibliothek, kein Netzzugriff, keine 
 | `55-eingabe.js` | Tastatur, Gamepad, Touch |
 | `60-malen.js` · `70-hintergruende.js` | Affe, Klammern, Zeilen, Gegner, Kulissen |
 | `75-demo.js` | Vorführungen, erzeugt von `loesen.mjs` |
-| `80-szenen.js` · `90-spiel.js` · `95-ende.js` | Vorspann, Titel, Btx-Seiten, Spielablauf, Abspann |
+| `80-szenen.js` · `90-spiel.js` · `95-ende.js` | Vorspann mit Logo, Titel, Btx-Seiten, Spielablauf, Abspann |
 | `99-haupt.js` | Start, Touch-Tasten, 50-Hertz-Takt |
 
 ## Der Spielkern
@@ -42,6 +42,8 @@ Lösbar heißt nicht leicht. `tests/balance.mjs` lässt deshalb einen absichtlic
 ## Bild
 
 Der Bildspeicher besteht aus 384 × 272 Farbnummern von 0 bis 15. Das innere Bild hat 320 × 200 Punkte, der Rest ist Rahmen, in dem Punkte und Stapel stehen. Mehr Farben sind nicht möglich, Verläufe entstehen durch Dithering. Ein Test malt jede Szene und zählt nach.
+
+Das Logo von Wissmann Soft im Vorspann ist reine Textgrafik: `wsLogo(t)` liefert für jedes Bild 40 × 25 Felder mit Zeichen und Farbe, bei 8 × 8 Punkten je Zeichen genau das innere Bild. Es läuft sieben Sekunden und lässt sich mit jeder Taste überspringen. Ein Test vergleicht Form und Bewegung mit der abgenommenen Vorlage.
 
 ## Ton
 

@@ -188,8 +188,9 @@ const Schirm = {
     this.kctx.putImageData(this.img, 0, 0);
     const c = this.ctx, w = this.cv.width, h = this.cv.height;
     c.imageSmoothingEnabled = false; c.drawImage(this.klein, 0, 0, w, h);
-    if (S.crt && this.zeilen) c.drawImage(this.zeilen, 0, 0, w, h);
-    const eck = fb[0] + (S.crt ? 16 : 0); if (eck !== this.bg) { this.bg = eck; const d = S.crt && this.zeilen ? 0.94 : 1; document.body.style.backgroundColor = `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(PAL[eck & 15].substr(i, 2), 16) * d))})`; }   // der Rahmen reicht bis zum Fensterrand
+    // Bei farbigem Rahmen liegen die Zeilen nur über dem Innenbild, sonst sähe man am Fensterrand eine Naht
+    if (S.crt && this.zeilen) { const k = this.k; if (fb[0]) c.drawImage(this.zeilen, 0, BY * k, 1, IH * k, BX * k, BY * k, IW * k, IH * k); else c.drawImage(this.zeilen, 0, 0, w, h); }
+    if (fb[0] !== this.bg) { this.bg = fb[0]; document.body.style.backgroundColor = PAL[this.bg]; }   // der Rahmen reicht bis zum Fensterrand
   },
 };
 // Rahmen um das Innenbild malen; muster(y) liefert auf Wunsch eine Farbe pro Zeile
