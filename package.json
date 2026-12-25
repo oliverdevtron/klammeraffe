@@ -1,0 +1,15 @@
+{
+  "name": "klammeraffe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KLAMMERAFFE – Wer aufmacht, muss auch zumachen. Ein Retro-Spring-und-Sammel-Spiel in einer HTML-Datei.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tests/regression.mjs",
+    "loesen": "node tools/loesen.mjs",
+    "balance": "node tests/balance.mjs",
+    "bilder": "node tools/bilder.mjs"
+  }
+}
