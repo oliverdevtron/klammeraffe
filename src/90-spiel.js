@@ -38,17 +38,21 @@ Szenen.spiel = {
     const b = BILDER[nr]; this.zeile = [b.witz, 260, HELLGRAU]; this.danach = NEU_AB[nr] ? [`NEU: ${GEGNER[NEU_AB[nr]].name}. ${GEGNER[NEU_AB[nr]].text}`, 320, GELB] : null;
     if (!demo) Ton.musik(b.musik);
   },
-  fokusWeg() { if (szene === this && !this.demo && this.w.status === 'spiel') this.pause = true; },
+  anhalten() { this.pause = true; T = 0; E.weg = false; Ton.ruhe(true); },
+  // Wer gerade stirbt oder abrechnet, wird angehalten, sobald wieder gespielt wird: siehe E.weg in schritt()
+  fokusWeg() { if (szene === this && !this.demo && !this.pause && this.w.status === 'spiel') this.anhalten(); },
+  uebernehmen() { const w = this.w; S.score += w.punkte; w.punkte = 0; S.fehler += w.fehler; S.tode += w.tode; S.tiefste = Math.max(S.tiefste, w.tiefste); },
   sag(s, t = 150, c = HELLGRAU) { this.zeile = [s, t, c]; this.danach = null; },
   funken(x, y, c, n = 10, v = 2) { for (let i = 0; i < n; i++) { const a = rnd(6.28), q = 0.5 + rnd(v); this.teile.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - 0.5, t: 14 + irnd(16), c: Array.isArray(c) ? pick(c) : c }); } },
   schritt() {
     const w = this.w;
     if (this.demo) { if (E.weiter() || E.n('esc') || E.tipp.length) return los('titel'); }
     else {
+      if (E.weg && !this.pause && w.status === 'spiel') this.anhalten();
       const m = tonTasten(); if (m) this.sag(m, 90);
-      if (this.pause) { if (E.n('esc')) { S.score += w.punkte; return this.schluss(); } if (T > 8 && (E.n('pause') || E.weiter())) { this.pause = false; w.alt = 15; Ton.musik(w.kom ? 'kommentar' : BILDER[w.nr].musik); } return; }
+      if (this.pause) { if (E.n('esc')) { this.uebernehmen(); return this.schluss(); } if (T > 8 && (E.n('pause') || E.weiter())) { this.pause = false; w.alt = 15; Ton.musik(w.kom ? 'kommentar' : BILDER[w.nr].musik); } return; }
       if (E.tipp.some((k) => k === 'c' || k === 'C') && w.status === 'spiel') return los('chef', 'spiel');
-      if ((E.n('pause') || E.n('esc')) && w.status === 'spiel') { this.pause = true; T = 0; Ton.fxAb('klick'); return; }
+      if ((E.n('pause') || E.n('esc')) && w.status === 'spiel') { this.anhalten(); Ton.fxAb('klick'); return; }
     }
     if (this.zeile && --this.zeile[1] <= 0) { this.zeile = this.danach; this.danach = null; }
     this.teile = this.teile.filter((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.09; return --p.t > 0; });
@@ -65,7 +69,7 @@ Szenen.spiel = {
       const pkt = S.score + w.punkte; if (S.naechstesLeben < LEBEN_BEI.length && pkt >= LEBEN_BEI[S.naechstesLeben]) { const g = LEBEN_BEI[S.naechstesLeben++]; w.leben++; Ton.fxAb('leben'); this.sag(g === 64738 ? 'SYS 64738: RESET FÜR DEN AFFEN. +1 LEBEN' : `${g} PUNKTE. +1 LEBEN`, 200, GELB); }
     }
     if (w.status === 'fertig' && ++this.ende > 45) { if (this.demo) return los('titel'); this.auswerten(); }
-    if (w.status === 'vorbei') { if (this.demo) return los('titel'); S.score += w.punkte; S.tode += w.tode; this.schluss(); }
+    if (w.status === 'vorbei') { if (this.demo) return los('titel'); this.uebernehmen(); this.schluss(); }
     if (this.demo && T > 1900) los('titel');
   },
   ereignis(e, w) {
@@ -91,7 +95,7 @@ Szenen.spiel = {
   auswerten() {
     const w = this.w, sek = Math.floor(w.t / 50), rein = w.fehler === 0;
     this.bericht = { t: 0, z: [['KLAMMERPAARE', w.ks.length / 2, 0], ['TIEFSTE EBENE', w.tiefste, w.tiefste * 200], ['WARNUNGEN', w.fehler, rein ? 2000 : 0], [`LAUFZEIT ${sek} S`, '', Math.max(0, 60 - sek) * 25]], spruch: rein ? (w.tiefste >= 7 ? 'SO TIEF SCHACHTELT SONST NUR LISP.' : LOB[w.nr & 3]) : TADEL[w.nr & 3], n: 0 };
-    S.score += w.punkte; w.punkte = 0; S.fehler += w.fehler; S.tode += w.tode; S.tiefste = Math.max(S.tiefste, w.tiefste);
+    this.uebernehmen();
   },
   berichtSchritt() {
     const b = this.bericht; b.t++;
@@ -142,10 +146,11 @@ Szenen.vorbei = {
 };
 Szenen.eintrag = {
   Z: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@♥()',
-  start(r) { this.r = r; this.n = Speicher.lies('name', 'AFF').split('').map((c) => Math.max(0, this.Z.indexOf(c))); this.i = 0; Ton.musik('leise'); },
+  start(r = 0) { this.r = r; this.n = (Speicher.lies('name', 'AFF') + 'AFF').slice(0, 3).split('').map((c) => Math.max(0, this.Z.indexOf(c))); this.i = 0; Ton.musik('leise'); },
   schritt() {
     for (const k of E.tipp) if (k.length === 1 && k !== ' ' && this.i < 3) { const j = this.Z.indexOf(k.toUpperCase()); if (j >= 0) { this.n[this.i++] = j; Ton.fxAb('klick'); } } else if (k === 'Backspace' && this.i) this.i--;
     if (!E.tipp.some((k) => k.length === 1 && k !== ' ')) { const L = this.Z.length; if (this.i < 3) { if (E.n('u')) { this.n[this.i] = (this.n[this.i] + 1) % L; Ton.fxAb('zahl'); } if (E.n('d')) { this.n[this.i] = (this.n[this.i] + L - 1) % L; Ton.fxAb('zahl'); } } if (E.n('l') && this.i) this.i--; if (E.n('r') && this.i < 3) this.i++; if (T > 10 && E.weiter()) { Ton.fxAb('wahl'); if (this.i < 2 && !E.n('start')) this.i++; else this.i = 9; } }
+    if (this.i === 9 && (S.geschummelt || !(S.score > 0))) return los('titel');   // über die Hintertür: ansehen ja, eintragen nein
     if (this.i === 9) { const s = this.n.map((j) => this.Z[j]).join(''); Speicher.schreib('name', s); bestenliste.splice(this.r, 0, [s, S.score]); bestenliste.length = Math.min(8, bestenliste.length); Speicher.schreib('best', bestenliste); S.hi = bestenliste[0][1]; los('best', this.r); }
   },
   male() { btx('GÄSTEBUCH', '*8472#', '0,05 DM', GRUEN); mitte(`${S.score} PUNKTE. PLATZ ${this.r + 1}.`, 56, WEISS); mitte('BITTE MIT DREI BUCHSTABEN UNTERSCHREIBEN', 72, HELLGRAU); this.n.forEach((j, i) => { text(this.Z[j], 112 + i * 34, 100, i === this.i && blink(3) ? WEISS : GELB, 3); if (i === this.i) rect(112 + i * 34, 128, 24, 2, HELLROT); }); mitte('↑ ↓ WÄHLEN, SPRUNG = WEITER', 156, HELLGRAU); rahmenMalen(); },

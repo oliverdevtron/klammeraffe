@@ -11,7 +11,7 @@ function hz(n) {   // 'A4', 'D#5', 'Bb3'
 const Ton = {
   ctx: null, an: Speicher.lies('ton', true), psst: Speicher.lies('psst', false), song: null, waves: {},
   init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     const c = (this.ctx = new AC());
     this.master = c.createGain(); this.pegel();
@@ -67,7 +67,7 @@ const Ton = {
   // ── Musik ──
   musik(name) {
     if (!this.ctx) { this.wunsch = name; return; }
-    if (this.song && this.song.name === name) return;
+    if (this.song && this.song.name === name) { if (this.ruht) this.ruhe(false); return; }
     this.stille();
     const q = MUSIK[name]; if (!q) return;
     const g = this.ctx.createGain(); g.gain.value = q.v || 0.5; g.connect(this.master);
@@ -82,12 +82,18 @@ const Ton = {
     if (q.drum) for (let i = 0; i < s.len; i++) { const z = q.drum[i % q.drum.length]; if (z !== '-') add(i, { sp: 'drum', n: z, l: 1 }); }
     this.song = s;
   },
+  // Pause: Das Stück hält an und geht später an derselben Stelle weiter
+  ruhe(an) {
+    if (!this.song) return; const g = this.song.g.gain, t = this.ctx.currentTime; this.ruht = an;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(an ? 0 : this.song.q.v || 0.5, t + 0.05);
+  },
   stille() {
+    this.ruht = false;
     if (!this.song) return; const g = this.song.g, t = this.ctx.currentTime; this.song = null; this.wunsch = null;
     g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.06); setTimeout(() => g.disconnect(), 400);
   },
   takt() {   // wird jedes Bild aufgerufen und plant ein kleines Stück voraus
-    const s = this.song; if (!s || !this.ctx || this.ctx.state !== 'running') return;
+    const s = this.song; if (!s || this.ruht || !this.ctx || this.ctx.state !== 'running') return;
     const jetzt = this.ctx.currentTime; if (s.next < jetzt - 0.3) s.next = jetzt + 0.03;
     while (s.next < jetzt + 0.18) {
       if (s.i >= s.len) { if (s.q.einmal) { this.song = null; return; } s.i = 0; }

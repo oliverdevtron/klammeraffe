@@ -21,7 +21,10 @@
   #klein button { background: #4a4a4a; border-radius: 8px; height: 36px; width: 52px; }
   #sprung { width: 112px; height: 112px; border-radius: 50%; background: #c46c71; box-shadow: 0 5px 0 #813338; font-size: 15px !important; flex: none; }
   #sprung:active { transform: translateY(4px); box-shadow: 0 1px 0 #813338; }
-  @media (orientation: landscape) { .touch #pad { position: fixed; inset: auto 0 0 0; background: none; border: 0; opacity: .6; pointer-events: none; align-items: flex-end; } .touch #pad > * { pointer-events: auto; } #klein { flex-direction: row; } }
+  @media (orientation: landscape) { .touch #pad { position: fixed; inset: auto 0 0 0; background: none; border: 0; opacity: .6; pointer-events: none; align-items: flex-end; } .touch #pad > * { pointer-events: auto; } }
+  @media (orientation: landscape) and (min-width: 500px) { #klein { flex-direction: row; } }
+  /* Schmale Handys und eingebettete Rahmen: passt bis 320 Pixel */
+  @media (max-width: 399px) { #pad { gap: 6px; padding-left: 8px; padding-right: 8px; } #kreuz { width: min(168px, 45vw); } #klein button { width: 48px; } #sprung { width: min(112px, 30vw); height: min(112px, 30vw); font-size: 13px !important; } }
 </style>
 </head>
 <body>

@@ -2,19 +2,25 @@
 // Tastatur, Gamepad und Touch landen in denselben Namen: l r u d, F (Sprung), start, esc, pause.
 const E = {
   halten: {}, neu: {}, touch: {}, pad: {}, tipp: [],
+  weg: false,           // Fokus verloren, und seither hat niemand etwas gedrückt
   BELEGUNG: { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'F', KeyX: 'F', KeyK: 'F', Enter: 'start', NumpadEnter: 'start', Escape: 'esc', KeyP: 'pause' },
   init() {
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const a = this.BELEGUNG[e.code];
       if (a || e.key === 'Backspace' || e.key === "'" || e.key === '/') e.preventDefault();
-      if (!e.repeat && a) { this.halten[a] = 1; this.neu[a] = 1; }
+      if (e.repeat) return;   // eine gehaltene Taste ist ein Tastendruck, nicht dreißig
+      this.weg = false;
+      if (a) { this.halten[a] = 1; this.neu[a] = 1; }
       if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') this.tipp.push(e.key);
       Ton.init();
     });
     addEventListener('keyup', (e) => { const a = this.BELEGUNG[e.code]; if (a) this.halten[a] = 0; });
-    const weg = () => { this.halten = {}; this.touch = {}; if (szene && szene.fokusWeg) szene.fokusWeg(); };
+    const weg = () => { this.halten = {}; this.touch = {}; this.weg = true; if (szene && szene.fokusWeg) szene.fokusWeg(); };
     addEventListener('blur', weg);
+    addEventListener('focus', () => { this.weg = false; });
+    addEventListener('pointerdown', () => { this.weg = false; }, true);
+    addEventListener('pointerup', () => Ton.init(), true);   // manche Handys geben den Ton erst beim Loslassen frei
     document.addEventListener('visibilitychange', () => { if (document.hidden) weg(); });
   },
   lies() {   // einmal pro 1/50 s

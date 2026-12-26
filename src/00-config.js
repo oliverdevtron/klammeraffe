@@ -43,6 +43,7 @@ const TAG = {
 
 // localStorage darf fehlen (Privatmodus, file://), das Spiel läuft trotzdem
 const Speicher = {
-  lies(k, d) { try { const v = localStorage.getItem('klammeraffe.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  // Was nicht die Form des Vorgabewerts hat, wird ignoriert
+  lies(k, d) { try { const v = JSON.parse(localStorage.getItem('klammeraffe.' + k)); return v !== null && typeof v === typeof d && Array.isArray(v) === Array.isArray(d) ? v : d; } catch { return d; } },
   schreib(k, v) { try { localStorage.setItem('klammeraffe.' + k, JSON.stringify(v)); } catch { /* dann merkt es sich eben der Affe */ } },
 };

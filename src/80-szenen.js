@@ -142,7 +142,8 @@ Szenen.logo = {
 
 // ── 5. Titelbild ──
 const HI0 = [['AST', 65536], ['OW9', 49152], ['LSP', 32768], ['COB', 19590], ['VIM', 16384], ['BTX', 8472], ['NUL', 0]];
-let bestenliste = Speicher.lies('best', HI0); S.hi = bestenliste[0][1];
+const bestePruefen = (l) => { const g = l.filter((e) => Array.isArray(e) && typeof e[0] === 'string' && /^.{1,3}$/.test(e[0]) && Number.isFinite(e[1]) && e[1] >= 0).map(([n, p]) => [n, p]).sort((a, b) => b[1] - a[1]).slice(0, 8); return g.length ? g : HI0.slice(); };
+let bestenliste = bestePruefen(Speicher.lies('best', HI0)); S.hi = bestenliste[0][1];
 let geschafft = Speicher.lies('fertig', false);      // einmal durchgespielt: Die Klammer im Titel ist zu
 const meld = (s, t = 220) => { Szenen.titel.msg = [s, t]; };
 const GEHEIM = {
@@ -164,8 +165,8 @@ const GEHEIM = {
   SYS64738() { Ton.fxAb('schalter'); los('auf'); },
 };
 const PFEILE = 'uuddlrlr';
-function tonTasten() {   // 7 Ton, 8 leise, 9 Röhre, 0 Vollbild: überall gleich
-  let s = null; for (const k of E.tipp) { if (k === '7') { Ton.schalte('an'); s = Ton.an ? 'TON AN' : 'TON AUS'; } if (k === '8') { Ton.schalte('psst'); s = Ton.psst ? 'PSST-MODUS. NEBENAN SCHLÄFT JEMAND.' : 'VOLLE LAUTSTÄRKE'; } if (k === '9') { S.crt = !S.crt; s = S.crt ? 'RÖHRE AN' : 'RÖHRE AUS'; } if (k === '0') vollbild(); }
+function tonTasten(tasten = E.tipp) {   // 7 Ton, 8 leise, 9 Röhre, 0 Vollbild: überall gleich
+  let s = null; for (const k of tasten) { if (k === '7') { Ton.schalte('an'); s = Ton.an ? 'TON AN' : 'TON AUS'; } if (k === '8') { Ton.schalte('psst'); s = Ton.psst ? 'PSST-MODUS. NEBENAN SCHLÄFT JEMAND.' : 'VOLLE LAUTSTÄRKE'; } if (k === '9') { S.crt = !S.crt; s = S.crt ? 'RÖHRE AN' : 'RÖHRE AUS'; } if (k === '0') vollbild(); }
   return s;
 }
 Szenen.titel = {
@@ -173,7 +174,9 @@ Szenen.titel = {
   menue() { return ['SPIEL STARTEN', 'WIE GEHT DAS?', 'BESTENLISTE', 'VORSPANN', geschafft ? (S.o2 ? 'TEMPO: -O2 (OPTIMIERT)' : 'TEMPO: -O0 (WIE GEDACHT)') : null].filter(Boolean); },
   schritt() {
     if (this.msg && --this.msg[1] <= 0) this.msg = null; if (this.astra) this.astra--; if (this.huepf) this.huepf--;
-    const tippt = buchstabe(), m = tonTasten(); if (m) meld(m, 110);
+    // Ziffern, die zu GOTO 7 oder SYS64738 gehören, sind keine Schalter
+    let vor = this.buch; const frei = E.tipp.filter((k) => { if (k.length === 1 && k !== ' ') vor += k.toUpperCase(); return !/(GOTO\d{1,2}|SYS(6|64|647|6473|64738))$/.test(vor); });
+    const tippt = buchstabe(), m = tonTasten(frei); if (m) meld(m, 110);
     for (const k of E.tipp) if (k.length === 1 && k !== ' ') {
       this.buch = (this.buch + k.toUpperCase()).slice(-14);
       if (this.vim) { if (/:(Q|WQ|X)!?$/.test(this.buch)) { this.vim = 0; meld('DU HAST VIM VERLASSEN. NUR WENIGE SCHAFFEN DAS.', 320); Ton.fxAb('leben'); this.buch = ''; } continue; }
